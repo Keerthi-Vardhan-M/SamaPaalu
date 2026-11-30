@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SamaPaalu — Fair Order & Work Allocation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-viewport">
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN 0: WELCOME & LANGUAGE SELECTION (Crextio Styled)
+  ══════════════════════════════════════════════ -->
+  <div id="screen-lang" class="screen active">
+    <header class="top-nav">
+      <div class="nav-brand">
+        <div class="brand-badge"><span class="dot"></span> SamaPaalu</div>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" onclick="showHelp()" title="Help">?</button>
+      </div>
+    </header>
+
+    <div class="welcome-hero">
+      <div class="welcome-label">Voice-first Fair Split</div>
+      <h1 class="welcome-title">Welcome in, Artisan</h1>
+      <p class="welcome-desc">Transparent order pricing and verifiable work split for women Self-Help Groups.</p>
+
+      <!-- Crextio Style Quick Metric Strip -->
+      <div class="metrics-strip">
+        <div class="metric-pill">
+          <span class="metric-val">100%</span>
+          <span class="metric-label">Verifiable</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-val">3 Langs</span>
+          <span class="metric-label">Native Voice</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-val">0 ₹</span>
+          <span class="metric-label">Hidden Cut</span>
+        </div>
+      </div>
+
+      <div class="card-label-heading" style="margin-bottom: 0.8rem;">Select your language / ಭಾಷೆ / भाषा</div>
+
+      <div class="lang-select-group">
+        <div class="lang-option-card" onclick="setLanguage('kn')">
+          <div class="lang-card-left">
+            <span class="lang-native-title">ಕನ್ನಡ</span>
+            <span class="lang-english-sub">Kannada · ಧ್ವನಿ ಆದೇಶ</span>
+          </div>
+          <div class="lang-card-btn">→</div>
+        </div>
+
+        <div class="lang-option-card" onclick="setLanguage('hi')">
+          <div class="lang-card-left">
+            <span class="lang-native-title">हिंदी</span>
+            <span class="lang-english-sub">Hindi · आवाज़ आधारित ऑर्डर</span>
+          </div>
+          <div class="lang-card-btn">→</div>
+        </div>
+
+        <div class="lang-option-card" onclick="setLanguage('en')">
+          <div class="lang-card-left">
+            <span class="lang-native-title">English</span>
+            <span class="lang-english-sub">Indian English · Voice order</span>
+          </div>
+          <div class="lang-card-btn">→</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN 1: ORDER ENTRY & VOICE (Neobank Clean)
+  ══════════════════════════════════════════════ -->
+  <div id="screen-entry" class="screen">
+    <header class="top-nav">
+      <button class="icon-btn" onclick="goToScreen('screen-lang')" title="Change Language">🌐</button>
+      <div class="brand-badge"><span class="dot"></span> SamaPaalu</div>
+      <button class="icon-btn" onclick="showHelp()" title="Help">?</button>
+    </header>
+
+    <!-- Dark Neobank-Style Recording Hero Card -->
+    <div class="dark-feature-card">
+      <div class="card-top-row">
+        <span class="tag-badge accent" id="lang-badge">ಕನ್ನಡ</span>
+        <span class="tag-badge" id="voice-label">Voice Ready</span>
+      </div>
+
+      <div class="feature-headline" id="hdr-entry-title">Speak Your Order</div>
+      <div class="feature-subtext" id="hdr-entry-sub">Say quantity, item, material expense, group count, and quote.</div>
+
+      <div class="voice-action-center">
+        <button id="btn-mic" class="big-mic-button" onclick="toggleMic()">
+          <span id="mic-icon">🎙️</span>
+          <span id="mic-label">Tap to Speak</span>
+        </button>
+
+        <div id="mic-wave" class="waveform-bars hidden">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div id="interim-pill" class="live-speech-pill">Listening…</div>
+      </div>
+    </div>
+
+    <!-- Clean Input & Manual Card -->
+    <div class="glass-card-section">
+      <div class="card-label-heading" id="lbl-transcript">Spoken or Typed Order Sentence</div>
+      <textarea id="transcript-box" class="clean-textarea" rows="3"
+        placeholder="e.g. 500 cotton bags, material cost 17500, 12 members, 10 days, quote 50 per bag"></textarea>
+
+      <button class="btn-solid-dark" id="btn-parse" onclick="parseTranscript()">
+        <span id="lbl-btn-parse">Extract Order Details →</span>
+      </button>
+    </div>
+
+    <!-- Example Prompt Card -->
+    <div class="hint-banner" id="example-block">
+      <div class="hint-banner-title" id="lbl-example-title">Example scenario</div>
+      <div class="hint-banner-body" id="lbl-example-text">
+        "500 cotton bags, material cost 17500 rupees, 12 members in group, 10 days deadline, buyer offered 50 rupees."
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN 2: REVIEW EXTRACTED DETAILS
+  ══════════════════════════════════════════════ -->
+  <div id="screen-review" class="screen">
+    <header class="top-nav">
+      <button class="icon-btn" onclick="goToScreen('screen-entry')">←</button>
+      <div class="brand-badge"><span class="dot"></span> Review</div>
+      <button class="icon-btn" onclick="showHelp()">?</button>
+    </header>
+
+    <div class="review-header-box">
+      <h1 class="page-title" id="hdr-review">Confirm Details</h1>
+      <p class="page-subtitle" id="lbl-review-hint">Verify all extracted fields. We never invent missing numbers.</p>
+    </div>
+
+    <div class="form-inputs-card">
+      <div class="input-block">
+        <label class="input-label" id="lbl-product">Product Name</label>
+        <input id="f-product" class="clean-input" type="text" placeholder="e.g. Cotton Bags" />
+      </div>
+
+      <div class="input-block">
+        <label class="input-label" id="lbl-qty">Total Quantity</label>
+        <input id="f-qty" class="clean-input" type="number" min="1" placeholder="500" />
+      </div>
+
+      <div class="input-block">
+        <label class="input-label" id="lbl-matcost">Total Material Cost (₹)</label>
+        <input id="f-matcost" class="clean-input" type="number" min="0" placeholder="17500" />
+      </div>
+
+      <div class="input-block">
+        <label class="input-label" id="lbl-members">Group Artisans Count</label>
+        <input id="f-members" class="clean-input" type="number" min="1" placeholder="12" />
+
+        <div id="members-name-section" class="member-names-accordion hidden">
+          <p class="input-label" id="lbl-member-names" style="margin-bottom: 0.5rem;">Artisan Names (Optional):</p>
+          <div id="member-names-list" style="display:flex; flex-direction:column; gap:0.4rem; margin-bottom: 0.6rem;"></div>
+          <button class="btn-pill-subtle" id="btn-toggle-names" onclick="toggleMemberNames()" style="padding: 0.5rem;">Show / Hide Names</button>
+        </div>
+      </div>
+
+      <div class="input-block">
+        <label class="input-label" id="lbl-days">Deadline (Days)</label>
+        <input id="f-days" class="clean-input" type="number" min="1" placeholder="10" />
+      </div>
+
+      <div class="input-block">
+        <label class="input-label" id="lbl-quote">Buyer's Quoted Price ₹/item (Optional)</label>
+        <input id="f-quote" class="clean-input" type="number" min="0" placeholder="Leave empty if none" />
+      </div>
+
+      <div id="missing-warning" class="alert-warning-pill hidden">
+        <span>⚠️</span> <span id="missing-text">Missing details</span>
+      </div>
+
+      <button class="btn-solid-dark" onclick="confirmOrder()" style="margin-top: 0.5rem;">
+        <span id="lbl-btn-confirm">Confirm & Calculate Split ✓</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN 3: RESULTS (Crextio & Neobank Clean Ledger)
+  ══════════════════════════════════════════════ -->
+  <div id="screen-results" class="screen">
+    <header class="top-nav">
+      <button class="icon-btn" onclick="goToScreen('screen-review')">←</button>
+      <div class="brand-badge"><span class="dot"></span> Order Analysis</div>
+      <button class="icon-btn" onclick="startNew()" title="New Order">↺</button>
+    </header>
+
+    <!-- Top Order Summary Tile -->
+    <div class="order-overview-tile">
+      <div>
+        <div class="overview-product" id="res-product-name">Cotton Bags</div>
+        <div class="overview-meta" id="res-meta-line">500 items · 12 artisans · 10 days</div>
+      </div>
+      <div class="badge-tag-count" id="res-qty-badge">500 pcs</div>
+    </div>
+
+    <!-- Dark Neobank-Style Fair Price Balance Card -->
+    <div class="price-hero-card">
+      <div class="price-card-label" id="lbl-fair-price-tag">Calculated Fair Price</div>
+      <div class="price-big-amount" id="res-fair-item-price">₹ 75<span class="unit-sm"> / item</span></div>
+
+      <!-- Price Breakdown Ledger Table -->
+      <div class="dark-ledger-table" id="price-breakdown">
+        <!-- Dynamically rendered -->
+      </div>
+    </div>
+
+    <!-- Quote Signal Verdict Banner -->
+    <div id="quote-signal-section" class="hidden">
+      <div id="quote-signal-box" class="quote-verdict-card">
+        <!-- Dynamically rendered -->
+      </div>
+    </div>
+
+    <!-- Work Split & Member Payout Ledger (Neobank Transactions Style) -->
+    <div class="white-ledger-card">
+      <div class="section-head-row">
+        <div class="section-head-title">
+          <span>👩‍🔧</span>
+          <span id="lbl-split-title">Artisan Allocation</span>
+        </div>
+        <span class="tag-badge" id="split-total-badge" style="background:var(--surface-subtle); color:var(--text-main);">12 Members</span>
+      </div>
+
+      <details class="fairness-collapsible">
+        <summary>
+          <span id="lbl-fairness-title">How is work split fairly?</span>
+          <span>▾</span>
+        </summary>
+        <div id="fairness-explain-body" style="margin-top: 0.6rem;"></div>
+      </details>
+
+      <div class="members-list-stack" id="member-cards">
+        <!-- Dynamically rendered member rows -->
+      </div>
+    </div>
+
+    <!-- Member Share Lookup Card -->
+    <div class="white-ledger-card">
+      <div class="section-head-title" style="margin-bottom: 0.75rem;">
+        <span>🔍</span>
+        <span id="lbl-share-title">Check My Share</span>
+      </div>
+
+      <div class="share-search-bar">
+        <input id="share-input" class="share-search-input" placeholder="Enter name or member number" oninput="lookupShare()" />
+        <button class="share-voice-btn" id="btn-share-mic" onclick="toggleShareMic()" title="Voice search">🎙️</button>
+      </div>
+
+      <div id="share-result" class="share-result-banner hidden"></div>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:0.5rem;">
+      <div style="font-size:0.8rem; color:var(--text-tertiary); text-align:center;">
+        🔒 Stored locally on this device. Fully private.
+      </div>
+      <button class="btn-pill-subtle" onclick="startNew()">
+        <span id="lbl-new-order">+ Record New Order</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     HELP MODAL SHEET
+══════════════════════════════════════════════ -->
+<div id="help-overlay" class="modal-overlay hidden" onclick="hideHelp()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-top-bar">
+      <h3 class="modal-title" id="lbl-help-title">How SamaPaalu Works</h3>
+      <button class="icon-btn" onclick="hideHelp()" style="width:34px; height:34px; font-size:0.9rem;">✕</button>
+    </div>
+    <ol class="help-list-steps" id="help-steps"></ol>
+    <button class="btn-solid-dark" onclick="hideHelp()" id="lbl-help-close">Got it</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
